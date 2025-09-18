@@ -1,0 +1,21 @@
+import Project from "./project.js";
+import { load, save } from "./storage.js";
+import { renderProjects, renderTodos, bindButtons } from "./dom.js";
+
+let projects = load() || [Project("Default Project")];
+let currentProjectId = projects[0].id;
+
+function setCurrentProject(id) {
+  currentProjectId = id;
+  updateProjects();
+}
+
+function updateProjects(forceProjectId = currentProjectId) {
+  save(projects);
+  renderProjects(projects, forceProjectId, setCurrentProject);
+  const project = projects.find((p) => p.id === forceProjectId);
+  renderTodos(project, updateProjects);
+}
+
+bindButtons(projects, currentProjectId, updateProjects);
+updateProjects();
